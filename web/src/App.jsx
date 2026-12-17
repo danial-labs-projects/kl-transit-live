@@ -4,6 +4,7 @@ import { useLiveData, useNow } from './useLiveData.js';
 import { ago, groupRoutes, heading, matches, number, tidy } from './format.js';
 
 const REPO_URL = 'https://github.com/danial-labs-projects/kl-transit-live';
+const QUIET_BELOW = 15;
 
 const Icon = ({ d, size = 16 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -103,6 +104,9 @@ export default function App() {
   const total = data?.vehicles.length ?? 0;
   const failing = feeds.filter((f) => !f.ok && f.count > 0);
   const routeColor = route ? feedsById[route.feed]?.color : null;
+  const klHour = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Asia/Kuala_Lumpur' }).format(now));
+  const quiet = data && !error && total < QUIET_BELOW && feeds.every((f) => f.ok);
+  const overnight = klHour < 6;
 
   return (
     <div className="app">
@@ -123,7 +127,7 @@ export default function App() {
           ) : data ? (
             <>
               <span className="dot" aria-hidden="true" />
-              <b>{number(total)}</b> vehicles live
+              <b>{number(total)}</b> {total === 1 ? 'vehicle' : 'vehicles'} live
               <span className="sep">·</span>
               <span>updated {ago(lastFetch, now)}</span>
             </>
@@ -194,7 +198,7 @@ export default function App() {
             </section>
           ) : (
             <section aria-label="Routes with live vehicles">
-              <h2 className="list-title">{routes.length} routes running</h2>
+              <h2 className="list-title">{routes.length} {routes.length === 1 ? 'route' : 'routes'} running</h2>
               <ul className="list">
                 {routes.map((r) => (
                   <li key={r.key}>
@@ -233,6 +237,16 @@ export default function App() {
           shapeColor={routeColor}
           fit={fit}
         />
+        {quiet && (
+          <div className="quiet" role="status">
+            <b>{overnight ? 'The network is asleep' : 'Very few vehicles reporting'}</b>
+            <span>
+              {overnight
+                ? 'Buses and trains are off the road overnight. Service resumes around 6am Malaysia time, and this map fills up on its own.'
+                : 'The live feeds are up but almost nothing is reporting a position. Check back in a few minutes.'}
+            </span>
+          </div>
+        )}
         <div className="legend" aria-hidden="true">
           {feeds.map((f) => <span key={f.id}><i style={{ background: f.color }} />{f.name}</span>)}
         </div>
