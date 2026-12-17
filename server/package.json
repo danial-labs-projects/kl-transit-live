@@ -1,0 +1,22 @@
+{
+  "name": "kl-transit-live-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Polls the data.gov.my GTFS-Realtime feeds once, caches them in Redis and serves every visitor from the cache.",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "fflate": "^0.8.4",
+    "gtfs-realtime-bindings": "^1.1.1",
+    "redis": "^5.12.5"
+  }
+}

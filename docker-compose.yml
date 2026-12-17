@@ -1,0 +1,24 @@
+# Production stack: the app plus Redis. Used as-is by Coolify.
+# For local use, add the port mapping: see docker-compose.local.yml.
+services:
+  app:
+    build: .
+    environment:
+      - SERVICE_FQDN_APP_3000
+      - REDIS_URL=redis://redis:6379
+      - POLL_INTERVAL_MS=30000
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    # Live positions are rebuilt every 30 seconds, so nothing needs to be saved to disk.
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
