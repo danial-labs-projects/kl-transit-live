@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/danial-labs-projects/kl-transit-live/actions/workflows/ci.yml/badge.svg)](https://github.com/danial-labs-projects/kl-transit-live/actions/workflows/ci.yml)
 
+**Live demo: [transit.daniallabs.com](https://transit.daniallabs.com)**
+
 A live map of every Rapid KL bus, MRT feeder bus and KTMB train that is reporting its position in the Klang Valley, built on the open GTFS-Realtime feeds from [data.gov.my](https://data.gov.my).
 
 ![The map showing about 200 live buses and trains across Kuala Lumpur](docs/overview.jpg)
